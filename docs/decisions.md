@@ -16,7 +16,8 @@ Common reading paths:
 - Elevated writes: ADR-017 plus the narrow category/date exceptions in ADR-028
   and ADR-038; ordinary reads and exports retain authenticated RLS.
 - Reporting: ADR-039 for reconciliations, ADR-046 for signed net savings,
-  ADR-047/049/051 for Excel and CLI, and ADR-048 for category netting.
+  ADR-047/049/051 for Excel and CLI, ADR-048 for category netting, and ADR-054
+  for savings exclusions in annual progress and label spending.
 - Navigation/cache/progress: the named sections after ADR-049 describe later
   implementation updates.
 
@@ -1702,7 +1703,8 @@ Possible future revisit trigger:
 
 Status:
 
-- Accepted and implemented.
+- Accepted and implemented for monthly dashboard cards. ADR-054 supersedes
+  the annual evolution rule.
 
 Context:
 
@@ -1872,7 +1874,7 @@ Possible future revisit trigger:
 
 Status:
 
-- Accepted and implemented.
+- Accepted and implemented. ADR-054 supersedes the savings eligibility rule.
 
 Context:
 
@@ -2112,3 +2114,14 @@ confirmation describes removal from both assignment types. Archiving and label
 filters remain deferred. Independent card loading and invalidation of all owned
 month caches prevent rule failures or cached transaction names from obscuring
 label management.
+
+## ADR-054: Exclude Savings From Annual Progress And Label Spending
+
+Status: Accepted and implemented.
+
+`Progreso anual` and `Gastos por etiqueta` omit both directions of
+`savings_transfer` before selecting their currencies and calculating totals
+and counts. The category exclusion applies to original movements and
+reconciliation adjustments. It supersedes the annual savings eligibility in
+ADR-044 and ADR-048. The monthly dashboard retains ADR-044 and the annual
+savings chart retains the signed sum of original movements defined by ADR-046.

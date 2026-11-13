@@ -4,6 +4,7 @@ import type {
   TransactionReconciliationAdjustment
 } from "@/definitions";
 import { buildReportingMovementSet } from "@/lib/domain/reportingMovements";
+import { isSavingsTransferCategory } from "@/lib/domain/savingsTransfers";
 
 import { formatDecimal, parseDecimal } from "./decimal";
 
@@ -18,10 +19,9 @@ export function buildAnnualLabelExpensesSummary({
 }): AnnualLabelExpensesSummary {
   const reporting = buildReportingMovementSet({ transactions, adjustments });
   const eligibleTransactions = reporting.movements.filter((transaction) => {
-    const amount = parseDecimal(transaction.amount);
-
     return (
-      amount !== 0n &&
+      !isSavingsTransferCategory(transaction) &&
+      parseDecimal(transaction.amount) !== 0n &&
       transaction.labels.length > 0 &&
       isTransactionInYear(transaction.reporting_date, year)
     );

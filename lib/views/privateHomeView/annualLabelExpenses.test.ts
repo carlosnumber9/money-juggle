@@ -119,6 +119,64 @@ describe("buildAnnualLabelExpensesSummary", () => {
     expect(summary.transactionCount).toBe(0);
   });
 
+  it.each(["EUR", "USD"])(
+    "excludes savings movements and adjustments in %s before aggregating by label",
+    (currency) => {
+      const category = {
+        id: "savings",
+        name: "Ahorro",
+        slug: "savings_transfer",
+        group: { id: "transfers", name: "Transferencias y ahorro" }
+      };
+      const travel = { id: "travel", name: "Viaje" };
+      const summary = buildAnnualLabelExpensesSummary({
+        year: 2026,
+        transactions: [
+          createTransaction({ id: "expense", labels: [travel] }),
+          createTransaction({
+            id: "savings-debit",
+            amount: "-100",
+            currency,
+            category,
+            labels: [travel]
+          }),
+          createTransaction({
+            id: "savings-credit",
+            amount: "25",
+            currency,
+            category,
+            labels: [{ id: "savings-label", name: "Ahorro" }]
+          })
+        ],
+        adjustments: [
+          {
+            reconciliationId: "savings-adjustment",
+            reportingDate: "2026-07-20",
+            amount: "-15",
+            currency,
+            category,
+            labels: [travel]
+          }
+        ]
+      });
+
+      expect(summary).toEqual({
+        year: 2026,
+        currency: "EUR",
+        points: [
+          {
+            labelId: travel.id,
+            labelName: travel.name,
+            expenses: 10,
+            transactionCount: 1
+          }
+        ],
+        totalExpenses: 10,
+        transactionCount: 1
+      });
+    }
+  );
+
   it("adds a multi-label expense to every assigned label only once", () => {
     const summary = buildAnnualLabelExpensesSummary({
       year: 2026,

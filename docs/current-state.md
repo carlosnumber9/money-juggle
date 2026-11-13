@@ -80,6 +80,9 @@ management invalidates all owned cached transaction months. See
   are financially neutral in the shared reporting pipeline. Configured residual
   adjustments contribute once. The separate savings chart sums original signed
   `savings_transfer` rows, including neutral rows.
+- Annual progress and annual spending by label exclude both directions of
+  `savings_transfer` before selecting the report currency or aggregating totals.
+  This applies to original movements and reconciliation adjustments.
 - Dashboard cashflow and Excel totals have different contracts. Evolution nets
   categorized movements by month, while Excel separates income/expense category
   groups, uncategorized balances, and neutral cash flows. Do not assume equality.

@@ -3,7 +3,6 @@ import type {
   MonthlyTransactionSummary,
   TransactionReconciliationAdjustment
 } from "@/definitions";
-import { isExcludedFromIncomeReports } from "@/lib/domain/incomeReporting";
 import {
   buildReportingMovementSet,
   type ReportingMovement
@@ -38,11 +37,9 @@ export function buildMonthlyEvolutionSummary({
   year: number;
 }): MonthlyEvolutionSummary {
   const reporting = buildReportingMovementSet({ transactions, adjustments });
-  const reportableMovements = reporting.movements.filter((movement) => {
-    const amount = parseDecimal(movement.amount);
-
-    return amount <= 0n || !isExcludedFromIncomeReports(movement);
-  });
+  const reportableMovements = reporting.movements.filter(
+    (movement) => !isSavingsTransferCategory(movement)
+  );
   const currency = getPrimaryCurrency(reportableMovements) ?? "EUR";
   const savingsMovements = transactions.filter((transaction) => {
     return (
@@ -124,6 +121,7 @@ export function buildMonthlyEvolutionSummary({
   excludedInternalTransferCount = reporting.excludedTransactions.filter(
     ({ transaction, reason }) =>
       reason === "internal_transfer" &&
+      !isSavingsTransferCategory(transaction) &&
       transaction.currency === currency &&
       getMonthIndex(transaction.reporting_date, year) !== null &&
       parseDecimal(transaction.amount) !== 0n

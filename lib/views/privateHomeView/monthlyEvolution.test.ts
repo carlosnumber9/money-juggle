@@ -220,7 +220,7 @@ describe("buildMonthlyEvolutionSummary", () => {
         {
           reconciliationId: "adjustment",
           reportingDate: "2026-08-20",
-          amount: "500",
+          amount: "-500",
           currency: "EUR",
           category: createSavingsCategory(),
           labels: []
@@ -234,12 +234,14 @@ describe("buildMonthlyEvolutionSummary", () => {
     expect(summary.points[7]).toMatchObject({ savings: 300 });
     expect(summary.points[8]).toMatchObject({
       income: 0,
-      expenses: 600,
+      expenses: 0,
       savings: -200
     });
+    expect(summary.transactionCount).toBe(1);
+    expect(summary.excludedInternalTransferCount).toBe(0);
   });
 
-  it("excludes savings transfers from income and currency selection", () => {
+  it("excludes both signs of savings from annual progress and currency selection", () => {
     const summary = buildMonthlyEvolutionSummary({
       year: 2026,
       transactions: [
@@ -250,14 +252,14 @@ describe("buildMonthlyEvolutionSummary", () => {
           category: createSavingsCategory()
         }),
         createTransaction({
-          id: "usd-savings-income-1",
-          amount: "500",
+          id: "usd-savings-expense-1",
+          amount: "-500",
           currency: "USD",
           category: createSavingsCategory()
         }),
         createTransaction({
-          id: "usd-savings-income-2",
-          amount: "600",
+          id: "usd-savings-expense-2",
+          amount: "-600",
           currency: "USD",
           category: createSavingsCategory()
         })

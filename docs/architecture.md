@@ -144,10 +144,12 @@ The private UI is split into five tabs:
   chips, detail-dialog label assignment, and month navigation.
 - `Evolución`: current-year income and expense trend chart with 12 monthly
   points, annual income and spending totals, a selected-month category expense
-  radar, and a same-sized radial current-year expense breakdown that includes
-  only labeled transactions. A full-width annual savings line chart appears
-  last and totals signed original transaction rows categorized as
-  `savings_transfer` by month, regardless of their financial-neutrality state.
+  radar, and a same-sized radial current-year expense breakdown by label.
+  Annual income and expense reporting and the label breakdown exclude
+  `savings_transfer` movements in both directions (ADR-054).
+  A full-width annual savings line chart appears last and totals signed
+  original `savings_transfer` transactions by month, including financially
+  neutral movements.
   Negative amounts reduce savings and can produce a negative month (ADR-046).
   The visualizations are calculated from cached transaction rows with
   shadcn/Recharts.
