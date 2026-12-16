@@ -109,6 +109,10 @@ transaction freshness, reporting dates, category rules and assignment provenance
 state RPCs, portfolio drafts/snapshots/positions and exact-decimal read views.
 Owned tables enable RLS; institutions are authenticated reference data.
 
+The owner-scoped financial category catalog includes `Gasto corporativo`
+(`corporate_expense`) for employer-reimbursable expenses. It uses existing manual
+categorization and reporting behavior; reimbursement status is not tracked.
+
 [Reconciliation SQL verification](../supabase/tests/transaction_reconciliation_states.sql)
 uses rollback fixtures. Applying migrations and running linked database checks
 are explicit operational actions, not incidental documentation verification.

@@ -1059,6 +1059,10 @@ Implemented result:
 - The initial owner-scoped category group and category catalog is seeded by
   `20260709120000_seed_initial_transaction_categories.sql` for profiles that
   already exist when the migration runs.
+- The financial catalog also includes `Gasto corporativo` (`corporate_expense`)
+  for employer-reimbursable expenses through
+  `20261216110000_add_corporate_expense_category.sql`, without a reimbursement
+  tracking workflow.
 - The private home view loads category groups through the same data source
   boundary used by transactions.
 - Each current-month transaction row shows an inline category affordance under

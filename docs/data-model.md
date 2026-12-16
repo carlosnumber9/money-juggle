@@ -26,6 +26,7 @@ Remote deployment must be checked separately through the migration workflow.
 - [`20261011120000_add_category_rules.sql`](../supabase/migrations/20261011120000_add_category_rules.sql)
 - [`20261011190000_add_category_rule_names.sql`](../supabase/migrations/20261011190000_add_category_rule_names.sql)
 - [`20261011200000_allow_transaction_label_deletion.sql`](../supabase/migrations/20261011200000_allow_transaction_label_deletion.sql)
+- [`20261216110000_add_corporate_expense_category.sql`](../supabase/migrations/20261216110000_add_corporate_expense_category.sql)
 
 The model should preserve user ownership even though the app starts as a personal project.
 
@@ -189,6 +190,12 @@ Important constraints in the first migration:
   `hair_beauty` under health and wellness and changes the existing
   `vehicle_insurance` display name to `Seguro de automóvil` without changing
   its stable slug or existing transaction assignments.
+- `20261216110000_add_corporate_expense_category.sql` adds `corporate_expense`
+  (`Gasto corporativo`) under each existing owner's financial group, after
+  `fines`, for expenses to submit to an employer for reimbursement. The upsert
+  preserves category IDs and existing assignments on repeat execution. It does
+  not seed future owners, assign transactions, track reimbursement status, or
+  change reporting rules or RLS.
 
 ## Entities
 
