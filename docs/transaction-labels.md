@@ -51,14 +51,15 @@ verification applied the full migration chain to an isolated database and passed
 owner isolation, both assignment cascades and preservation of financial rows;
 it rolls back all synthetic data.
 
-Apply only this feature migration to the linked project after code checks:
+Apply only this feature migration to the linked project after code checks and
+with explicit approval for the [remote operations](supabase.md#migration-workflow):
 
 ```bash
 npm run db:migrations
-npx supabase db push --dry-run
+npx supabase db push --remote --dry-run
 npm run db:push
 npm run db:migrations
-npx supabase db query --linked --file supabase/tests/transaction_label_management.sql
+npx supabase db query --remote --file supabase/tests/transaction_label_management.sql
 ```
 
 The dry run must contain only this migration. Do not apply unrelated pending

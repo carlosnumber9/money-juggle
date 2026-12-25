@@ -129,21 +129,22 @@ installed only on Linux. The earlier Linux dependency fixture measured 192.8
 MiB; an actual Vercel invocation and quota availability remain unverified.
 No development or production app server was started for verification.
 
-Apply only this feature migration to the existing linked project:
+Apply only this feature migration to the existing linked project, with
+explicit approval for the [remote operations](supabase.md#migration-workflow):
 
 ```bash
 npm run db:migrations
-npx supabase db push --dry-run
+npx supabase db push --remote --dry-run
 npm run db:push
 npm run db:migrations
-npx supabase db query --linked --file supabase/tests/category_rules.sql
+npx supabase db query --remote --file supabase/tests/category_rules.sql
 ```
 
 The initial category-rules migration is already applied on the implementation
 project. When applying the compact list change elsewhere, the dry run must contain only
 `20261011190000_add_category_rule_names.sql`. Do not apply other pending migrations
 as part of this feature. After application, also run
-`npx supabase db query --linked --file supabase/tests/category_rule_names.sql`
+`npx supabase db query --remote --file supabase/tests/category_rule_names.sql`
 to verify names, optimistic versions and activation behavior. The SQL verification wraps synthetic
 fixtures in a transaction and rolls them back. It does not recategorize existing
 transactions. Record the actual application result in the handoff.

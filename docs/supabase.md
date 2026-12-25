@@ -211,10 +211,18 @@ Database schema changes should be made through SQL files in
 The project uses the Supabase CLI as a local dev dependency. For this Supabase
 project, the helper scripts are:
 
-- `npm run db:link`: links the local repo to the remote Supabase project.
+- `npm run db:link`: links the local repo to the Supabase project whose ref the
+  script passes as a positional argument.
 - `npm run db:push`: applies pending local migrations to the linked remote
   project.
 - `npm run db:migrations`: lists local and remote migration status.
+
+Supabase CLI v3 defaults `db push` and `migration list` to the local database.
+The npm scripts pass `--remote` to preserve linked-project targeting. Pass
+`--remote` explicitly for direct CLI dry runs and SQL fixture checks as well.
+Explicit CLI flags take precedence over their corresponding `SUPABASE_*`
+environment defaults. Use the linked project and explicit target flags rather
+than relying on shell defaults or the app's Supabase environment variables.
 
 The full ordered local migration inventory is maintained in
 [Data model](data-model.md). The executable files are in
@@ -232,18 +240,20 @@ Do not make schema changes directly in the remote Table Editor or SQL Editor
 once migrations are in use. Direct remote schema changes bypass migration
 history and can make later `db:push` runs fail with sync errors.
 
-Schema deployment should stay manual for now. Automated `db:push` from CI can be
-considered later when production deployment is more formal.
+Remote operations, including migration listings, dry runs, migration pushes,
+and SQL fixture checks, require explicit operational approval. Keep deployment
+manual and leave CLI prompts enabled. Hosted writes require confirmation,
+including non-read-only SQL fixtures that roll back; do not pass `--yes`.
 
-After applying the reconciliation-state RPC migration, run
-`npx supabase db query --linked --file supabase/tests/transaction_reconciliation_states.sql`
+After applying the reconciliation-state RPC migration, use
+`npx supabase db query --remote --file supabase/tests/transaction_reconciliation_states.sql`
 to verify full-group balances, exact decimal drift, duplicate inputs, and owner
 isolation. This SQL check creates synthetic fixtures in one transaction and
 rolls them all back. It does not modify existing user transactions. The unit
 tests mock HTTP and verify POST bodies, response pagination, and failures.
 
 After reviewing and applying the two portfolio migrations, run
-`npx supabase db query --linked --file supabase/tests/portfolio_imports.sql`
+`npx supabase db query --remote --file supabase/tests/portfolio_imports.sql`
 only as an explicitly requested operational check. It verifies exact-decimal
 read views, owner isolation, composite ownership, expired drafts, idempotent
 confirmation and same-date replacement with rollback fixtures. Imports require
