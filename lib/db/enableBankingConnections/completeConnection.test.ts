@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSupabaseQueryMock } from "../shared/supabaseQueryMock.testSupport";
 const mocks = vi.hoisted(() => ({
   from: vi.fn(),
@@ -42,8 +42,13 @@ const input = {
 
 describe("reconnection completion", () => {
   beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-10-04T16:00:00Z"));
     vi.clearAllMocks();
     mocks.persist.mockResolvedValue({ "account-id": ["provider-hash"] });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
   });
   it("activates the new session only after account persistence and clears stale sync state", async () => {
     const load = createSupabaseQueryMock(stored);
