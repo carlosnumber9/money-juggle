@@ -53,7 +53,7 @@ activation boundary, while still advancing the optimistic edit version.
 
 `npm run models:prepare` fetches checksum-verified artifacts from a fixed Hugging
 Face revision into ignored `.server-models/`. The build runs preparation
-automatically. Run it once before local development. Transformers.js 3.8.1 uses
+automatically. Run it once before local development. Transformers.js 4.3.2 uses
 q8 CPU inference; browsers receive neither artifacts nor inference dependencies.
 Runtime downloads and filesystem caches are disabled. The dedicated Node route
 has a 120-second limit; computation uses a 110-second budget. Reads use bank
@@ -67,6 +67,21 @@ activates deterministic matching. Proposal fingerprints suppress identical
 rediscovery, including dismissed proposals. No inference service is contacted
 with transaction data. Hosting quotas and deployed Linux behavior remain
 independent operational checks.
+
+The dependency upgrade retains the pinned model revision, q8 CPU options and
+discovery thresholds. ONNX Runtime 1.30 uses `bin/napi-v6/`; route tracing includes
+Linux x64 binaries and excludes other platforms. The installer skips optional
+GPU downloads through `onnxruntime-node-install=skip` in `.npmrc`. For installers
+that reject custom npm configuration, export `ONNXRUNTIME_NODE_INSTALL=skip`
+before `npm ci`; apply the same setting to deployment installation explicitly.
+
+Synthetic offline checks under Transformers 3.8.1 and 4.3.2 both produced finite,
+normalized 384-dimensional embeddings. The new native runtime is not bitwise
+identical: maximum coordinate difference was 0.01470, same-text cross-version
+cosine was at least 0.9945, and the two sampled pairwise similarities changed by
+less than 0.0040. This small sample does not prove equivalence near the 0.90
+discovery threshold. Proposals still require owner review; existing deterministic
+rules and manual categories are not recomputed by the upgrade.
 
 ## Synchronization
 
