@@ -28,7 +28,7 @@
   "dependencies": {
     "@base-ui/react": "^1.6.0",
     "@huggingface/transformers": "3.8.1",
-    "@next/env": "^16.2.10",
+    "@next/env": "^16.5.3",
     "@number-flow/react": "^0.6.2",
     "@supabase/ssr": "^0.12.0",
     "@supabase/supabase-js": "^2.109.0",
@@ -38,7 +38,7 @@
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
     "lucide-react": "^1.23.0",
-    "next": "16.2.10",
+    "next": "16.5.3",
     "pdfjs-dist": "6.4.299",
     "react": "19.2.7",
     "react-day-picker": "^10.0.1",
@@ -52,13 +52,13 @@
     "write-excel-file": "4.1.1"
   },
   "devDependencies": {
-    "@types/node": "26.1.0",
+    "@types/node": "24.19.5",
     "@types/react": "19.2.17",
     "@types/react-dom": "19.2.3",
     "@vitest/coverage-v8": "^4.1.10",
     "@webgpu/types": "^0.1.74",
-    "eslint": "^9.39.4",
-    "eslint-config-next": "^16.2.10",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
     "fflate": "0.8.3",
     "prettier": "^3.9.4",
     "supabase": "^2.109.0",
@@ -67,7 +67,6 @@
     "vitest": "^4.1.10"
   },
   "overrides": {
-    "postcss": "8.5.16",
-    "typescript-eslint": "8.50.0"
+    "postcss": "8.5.35"
   }
 }
