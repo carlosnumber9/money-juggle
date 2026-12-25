@@ -22,6 +22,12 @@ history is not a prerequisite for a focused change.
 | Commit and push                     | [Git workflow](git-workflow.md), [publication rules](development-workflow.md#publishing-changes) | Local `git` status, diff, branch, remote                                |
 | Maintain agent documentation        | [Agent documentation](agent-documentation.md)                                                    | Source, scripts, migrations, and CI                                     |
 
+## Dependency Maintenance
+
+See the dated [dependency and verification audit](dependency-audit.md) for the
+complete direct package inventory, security findings, major-version blockers,
+test baseline and proposed upgrade slices.
+
 ## Category Rule Feature
 
 See [Category rules](category-rules.md) for Settings, model packaging, matching,
