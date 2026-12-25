@@ -152,7 +152,8 @@ they are context, not authorization to implement new work.
 
 Add tests when they reduce risk or clarify behavior.
 
-Vitest is the unit and integration test runner. Tests use the Node environment
+Vitest is the unit and integration test runner, configured in `vitest.config.mts`.
+Vite is an explicit development dependency required by the runner. Tests use the Node environment
 by default and should be colocated with the implementation as `*.test.ts`.
 Keep tests deterministic by passing explicit dates and by mocking network,
 Supabase, and provider boundaries. Tests must never contact the real Enable
