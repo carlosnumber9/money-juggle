@@ -87,6 +87,26 @@ and use the smallest suitable non-server checks instead.
 
 If verification cannot be run, explain why.
 
+### TypeScript Checks
+
+`npm run typecheck` runs `next typegen` before
+`node node_modules/@typescript/native/bin/tsc --noEmit` so even a fresh CI
+checkout checks the generated route types. Type generation does not start
+the app or perform a full build.
+
+The explicit `@typescript/native` entry point guarantees the TypeScript 7
+compiler is used even if a transitive TypeScript 6 package supplies the `tsc`
+shim. The `typescript` alias preserves the TypeScript 6 compiler API for
+`typescript-eslint` and provides the `tsc6` command.
+
+`npm run build` runs the TypeScript 7 check and model preparation in `prebuild`.
+Next.js still runs its own build-time type check, resolving the TypeScript 6
+CLI from the `typescript` alias rather than the native TypeScript 7 entry point.
+
+The project explicitly disables `legacy-peer-deps` in `.npmrc` so installation
+validates peer dependencies even when a developer's global npm configuration
+would otherwise ignore them.
+
 ## Commit Messages
 
 Use a lowercase Git Flow-style type prefix followed by a concise message that

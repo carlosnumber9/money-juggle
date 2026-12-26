@@ -10,7 +10,7 @@
     "dev": "next dev --experimental-https -p 3001",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && node node_modules/@typescript/native/bin/tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
@@ -23,7 +23,7 @@
     "db:push": "supabase db push --remote",
     "db:migrations": "supabase migration list --remote",
     "models:prepare": "node scripts/prepare-category-model.mjs",
-    "prebuild": "npm run models:prepare"
+    "prebuild": "npm run typecheck && npm run models:prepare"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -55,6 +55,7 @@
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "@typescript/native": "npm:typescript@7.1.2",
     "@vitest/coverage-v8": "5.1.2",
     "@webgpu/types": "^0.1.74",
     "eslint": "^9.39.5",
@@ -63,7 +64,7 @@
     "prettier": "^3.10.3",
     "supabase": "^3.8.0",
     "tsx": "^4.23.16",
-    "typescript": "6.0.3",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
     "vite": "^8.4.6",
     "vitest": "5.1.2"
   },
