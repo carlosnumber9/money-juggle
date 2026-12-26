@@ -53,6 +53,17 @@ Phase 33 implements future assignment only. Vercel invocation, quota verificatio
 and owner browser acceptance remain operational checks; see
 [Category rules](category-rules.md).
 
+### Dependency Maintenance
+
+- [x] Complete the dependency update batches and local verification recorded in
+      the [2026-12-26 dependency audit](dependency-audit.md): 621 tests across 132
+      files, global check, both npm audits, dependency-tree validation, clean
+      install, offline CPU model smoke test, and final build passed.
+- [ ] Revisit npm 12, TypeScript 7, and ESLint 10 as separate compatibility
+      decisions; do not force peer-incompatible versions.
+- [ ] Verify hosted CI/deployment and packaged Linux native execution through
+      their own explicit operational checks. Local checks do not establish these.
+
 ## 1. Bootstrap The Next.js Project
 
 Status:

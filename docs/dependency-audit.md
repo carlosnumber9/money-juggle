@@ -5,6 +5,10 @@ Versions below were queried from the public npm registry, not inferred from
 version ranges. This is an upgrade plan, not a claim that the target versions
 have been installed or validated together.
 
+The inventory, findings, and verification results below are the preserved
+2026-12-25 baseline, not the current dependency state. See the dated completion
+update at the end for the 2026-12-26 results.
+
 ## Executive Summary
 
 - There are 37 direct packages: 24 dependencies and 13 dev dependencies.
@@ -357,3 +361,78 @@ TypeScript 7 and ESLint 10 remain tracked blockers rather than forced installs.
 
 Re-query versions and advisories immediately before implementation. This dated
 audit does not replace current feature documentation or authorize unrelated work.
+
+## Completion Update — 2026-12-26
+
+The planned dependency-maintenance work was completed and published in the
+following 17 commits. This update supplements, and does not rewrite, the
+2026-12-25 snapshot above. The original direct-package inventory had 37 entries;
+the completed manifest has 38 after adding Vite explicitly for Vitest.
+
+| Area                              | Completed work                                                                                                    | Commit                                     |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Test baseline                     | Fixed the date-dependent test clock and recorded the initial audit                                                | `67f7dd2`, `1f94742`                       |
+| Framework and lint foundations    | Updated Next, lint peers, and PostCSS resolution                                                                  | `30bcdde`                                  |
+| Test and UI dependencies          | Updated Vitest, React, interactive UI/query, and styling/shadcn batches                                           | `49008c9`, `f0ed00f`, `87d2a4d`, `6014132` |
+| Supabase and model runtime        | Updated Supabase clients with adapter tests; migrated Transformers and native paths with tests                    | `b2619f8`, `b5d52b5`                       |
+| Document and report tooling       | Updated PDF.js with a successful synthetic-PDF test, then Excel and CLI utilities                                 | `5590266`, `52572fd`                       |
+| Operational and remaining tooling | Migrated Supabase CLI remote targeting, tested real SDK refresh offline, updated Prettier and patched transitives | `88031ee`, `1e0f32f`, `cd9f886`, `d18f5e1` |
+| Runtime, CI, and final patch      | Updated runtime/CI configuration and completed the latest React Query patch                                       | `c95122f`, `caf551b`                       |
+
+### Completed State And Verification
+
+- Runtime: Node.js `24.24.0` and npm `11.21.3`. These were used for
+  verification without changing the global Node/npm installation.
+- Key resolved versions: Next and `@next/env` `16.5.3`; React and React DOM
+  `19.3.1`; Vitest and `@vitest/coverage-v8` `5.1.2`; explicit Vite `8.4.6`;
+  `@supabase/ssr` `0.12.7`; `@supabase/supabase-js` `2.121.0`;
+  `@huggingface/transformers` `4.3.2`; `onnxruntime-node` `1.30.0`;
+  `pdfjs-dist` `6.5.438`; `write-excel-file` `4.1.23`; `fflate` `0.8.4`;
+  `tsx` `4.23.16`; and Prettier `3.10.3`. The final React Query version is
+  `5.108.10`.
+- All `621` tests in `132` files pass; the global check passes. Full and
+  production npm audits report zero advisories, and `npm ls --all` is valid.
+- A fresh `npm ci --ignore-scripts` passed. After that clean install, an
+  offline CPU model smoke test on Node 24.24 produced two finite, normalized
+  384-dimensional vectors.
+- The final `npm run build` passed. Its inspected macOS-produced trace totals
+  `183.34 MiB`, containing four model artifacts and exactly the
+  Linux x64 `napi-v6` pair: `libonnxruntime.so.1` and
+  `onnxruntime_binding.node`. Only
+  `api/category-rules/discover` includes the model in its trace.
+
+Coverage is `66.48%` lines, `66.51%` statements, `69.09%` functions, and
+`61.99%` branches. It remains scoped to the configured coverage targets, not a
+whole-repository measure.
+
+### Deferred Work And Verification Limits
+
+- npm 12, TypeScript 7, and ESLint 10 were not installed. npm 12 remains
+  deferred given Vercel's documented npm 8–11 support and the newer install
+  policy. Node 26 types were not selected for the Node 24 runtime.
+- The TypeScript 7 status needs precision: Next 16.5.3 documents a TypeScript
+  CLI route and side-by-side TypeScript 6/7 aliases, and its shared config
+  supports TypeScript 7. That route was not tested here. Directly replacing
+  the current root TypeScript with 7 remains incompatible with the installed
+  `eslint-config-next@16.5.3` and `typescript-eslint@8.77.0` peers, both of
+  which require TypeScript `<6.1`; their parser also imports the TypeScript 6
+  API. ESLint 10 remains deferred because the React, import, and accessibility
+  plugins admit ESLint only through 9. Supporting it requires compatibility
+  and rule-equivalence work, not `--force` or `--legacy-peer-deps`.
+- Current `npm outdated` entries are limited to `@types/node` `26.6.12`
+  (Node 26 types intentionally not selected; Node 24 types are `24.19.5`),
+  ESLint `10.17.0`, and TypeScript `7.1.2`; the latter two are deferred as
+  above.
+- Install lifecycle scripts were deliberately not run. The native smoke test
+  demonstrates local CPU inference, not packaged Linux invocation. The listed
+  Linux artifacts came from a macOS-produced trace; Darwin and Windows ONNX
+  binaries were not in it. The trace size excludes optional platform packages
+  not installed locally.
+- Hosted CI and deployment status were not verified. No app server, browser,
+  live bank, database, SQL, migration, or remote configuration checks were
+  performed. The Proxy cache-header behavior remains mocked in tests.
+- The project-specific `onnxruntime-node-install` npm option still warns under
+  npm 11. The user's global npm email warning was left untouched.
+
+The completion checks establish the local tested state above, not a security
+certification or proof of hosted deployment behavior.

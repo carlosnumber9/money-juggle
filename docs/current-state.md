@@ -18,6 +18,22 @@ runs static checks and coverage on pushes to `main` and pull requests. It does
 not build the application or apply migrations. Vercel Deployment Checks and
 remote settings require independent operational verification.
 
+Dependency and runtime verification was refreshed on 2026-12-26: Node.js
+24.24.0 and npm 11.21.3; Next.js 16.5.3, React 19.3.1, Vitest 5.1.2 with
+explicit Vite 8.4.6, Supabase SSR 0.12.7 / supabase-js 2.121.0, and React Query
+5.108.10. The full dependency versions and audit history are in the
+[dependency audit](dependency-audit.md). All 621 tests in 132 files, the
+configured global check, both npm audits, and `npm ls --all` passed; the final
+build also passed. Configured coverage is 66.48% lines, 66.51% statements,
+69.09% functions, and 61.99% branches, not whole-repository coverage.
+
+The local model smoke test passed after a clean install, but packaged Linux
+execution and hosted CI/deployment were not verified. The final build's
+macOS-produced trace included four model artifacts and the Linux x64 ONNX
+runtime pair; see the dependency audit for platform and operational limits.
+This dated runtime refresh does not represent a new review of the remaining
+capability map or establish remote configuration or provider availability.
+
 ## Capability Map
 
 | Area                   | Implemented behavior                                                                                                                             | Entry points                                                                                            |
