@@ -97,7 +97,8 @@ refactors and helpers for trivial expressions.
 
 ## Commands And Verification
 
-Use Node.js 24.x and npm; the declared package manager is npm 10.8.2. Install
+Use the Node.js 24.x version pinned in `.nvmrc` and its bundled npm 11.21.3.
+With nvm, use `nvm install` and `nvm use` from the repository root. Install
 locked dependencies with `npm ci` when needed. See `package.json` for scripts.
 
 ```bash

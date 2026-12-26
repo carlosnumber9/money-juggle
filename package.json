@@ -2,7 +2,7 @@
   "name": "money-juggle",
   "version": "0.1.0",
   "private": true,
-  "packageManager": "npm@10.8.2",
+  "packageManager": "npm@11.21.3",
   "engines": {
     "node": "24.x"
   },

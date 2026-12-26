@@ -15,13 +15,15 @@ See the [documentation index](docs/README.md) for task-specific reading,
 [current implementation](docs/current-state.md) for capabilities and limits, and
 [AGENTS.md](AGENTS.md) for agent instructions.
 
-Use Node.js 24.x and npm (declared package manager: npm 10.8.2).
-
 ## Development
 
-Install dependencies:
+Use the Node.js version pinned in `.nvmrc` and its bundled npm 11.21.3, the
+declared package manager. With nvm, select the pinned runtime and install
+locked dependencies from the repository root:
 
 ```bash
+nvm install
+nvm use
 npm ci
 ```
 

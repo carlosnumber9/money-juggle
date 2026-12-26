@@ -168,9 +168,10 @@ npm run test:coverage
 ```
 
 `npm run check` runs typecheck, lint, and formatting, not tests or a build.
-`npm run build` is an optional non-server build check. Use Node.js 24.x and
-`npm ci` for the locked dependency installation. For documentation-only changes,
-verify formatting, links, paths, scripts, and consistency with source; no new
+`npm run build` is an optional non-server build check. Use the Node.js 24.x
+version pinned in `.nvmrc` with its bundled npm 11.21.3 and `npm ci` for the
+locked dependency installation. For documentation-only changes, verify
+formatting, links, paths, scripts, and consistency with source; no new
 application tests are required. Format intended files only.
 
 Linked database checks, migration deployment, and live provider requests are
@@ -192,10 +193,14 @@ Good candidates:
 
 Do not add heavy test infrastructure before it is useful.
 
-GitHub Actions runs static checks and coverage for pull requests and pushes to
-`main`. Vercel remains responsible for preview and production builds. Production
-promotion should require the GitHub `Quality` check through Vercel Deployment
-Checks once the project setting is enabled.
+GitHub Actions uses `.nvmrc` and runs static checks and coverage for pull
+requests and pushes to `main`. Vercel remains responsible for preview and
+production builds. Its [package manager documentation](https://vercel.com/docs/package-managers)
+lists npm 8–11 and pairs Node.js 24 with npm 11. npm 12.2.3 was evaluated and
+deferred: adopting it would require an explicit deployment installer override
+and an install-script policy. Production promotion should require the GitHub
+`Quality` check through Vercel Deployment Checks once the project setting is
+enabled.
 
 ## Clarity Over Premature Abstraction
 
