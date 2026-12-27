@@ -1,39 +1,37 @@
-import { isEnableBankingRateLimitError } from "@/lib/enableBanking/client/providerErrors";
-import { EnableBankingRequestError } from "@/lib/enableBanking/client/requestError";
-
-import { getErrorMessage } from "./getErrorMessage";
+import { INITIAL_BANK_NAMES, type BankFailureKind } from "@/definitions";
+import {
+  getEnableBankingErrorMetadata,
+  getSafeProviderCode,
+  isEnableBankingRateLimitError
+} from "@/lib/enableBanking/client/providerErrors";
 
 export type AccountSyncFailure = {
   account_id: string;
-  provider_account_id: string;
-  message: string;
   http_status?: number;
   provider_error?: string;
+  failure_kind: BankFailureKind;
   rate_limited: boolean;
 };
 
+export function getSafeSyncBankName(name: unknown) {
+  return INITIAL_BANK_NAMES.find((bank) => bank === name) ?? "other";
+}
+
 export function getAccountSyncFailure({
   accountId,
-  providerAccountId,
   error
 }: {
   accountId: string;
-  providerAccountId: string;
   error: unknown;
 }): AccountSyncFailure {
-  const providerError =
-    error instanceof EnableBankingRequestError ? error : undefined;
+  const { http_status, provider_error, failure_kind } =
+    getEnableBankingErrorMetadata(error);
 
   return {
     account_id: accountId,
-    provider_account_id: providerAccountId,
-    message: getErrorMessage(error),
-    ...(providerError?.status === undefined
-      ? {}
-      : { http_status: providerError.status }),
-    ...(providerError?.providerError?.error
-      ? { provider_error: providerError.providerError.error }
-      : {}),
+    http_status,
+    provider_error: getSafeProviderCode(provider_error),
+    failure_kind,
     rate_limited: isEnableBankingRateLimitError(error)
   };
 }

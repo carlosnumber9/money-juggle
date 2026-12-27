@@ -4,9 +4,15 @@ import {
   ENABLE_BANKING_PROVIDER,
   type EnableBankingAspsp
 } from "@/definitions";
-import { hasExpiredConsent } from "@/lib/enableBanking/sessionStatus";
 import { createSupabaseServiceRoleClient } from "@/lib/supabase/serviceRole";
-import { getRecord } from "./records";
+import { hasInaccessibleAccount, readBankSyncHealth } from "./healthEvidence";
+import { getConnectionHealthStatus } from "./healthStatus";
+
+export class ReconnectionNotEligibleError extends Error {
+  constructor() {
+    super("This bank connection cannot be reauthorized.");
+  }
+}
 
 export async function getConnectionForReconnection(input: {
   userId: string;
@@ -27,25 +33,23 @@ export async function getConnectionForReconnection(input: {
   const institution = Array.isArray(data?.institutions)
     ? data.institutions[0]
     : data?.institutions;
-  const startedAt = getRecord(data?.provider_metadata).linking_started_at;
-  const staleLinking =
-    data?.status === "linking" &&
-    Date.now() -
-      Date.parse(typeof startedAt === "string" ? startedAt : data.created_at) >=
-      15 * 60 * 1000;
   if (
     !data ||
     institution?.name !== input.aspsp.name ||
-    institution?.country !== input.aspsp.country ||
-    !(
-      data.status === "expired" ||
-      data.status === "revoked" ||
-      data.status === "error" ||
-      staleLinking ||
-      (data.status === "linked" && hasExpiredConsent(data.consent_expires_at))
-    )
+    institution?.country !== input.aspsp.country
   ) {
-    throw new Error("This bank connection cannot be reauthorized.");
+    throw new ReconnectionNotEligibleError();
   }
-  return data;
+  const status = getConnectionHealthStatus(data, new Date());
+  if (
+    status === "expired" ||
+    status === "revoked" ||
+    status === "error" ||
+    (status === "linked" &&
+      hasInaccessibleAccount(
+        await readBankSyncHealth(supabase, input.userId, data)
+      ))
+  )
+    return data;
+  throw new ReconnectionNotEligibleError();
 }

@@ -24,6 +24,8 @@ export function getSafeErrorMessage(
       return "Enable Banking no aceptó el banco seleccionado.";
     case "ACCESS_DENIED":
       return "La aplicación no tiene acceso al servicio solicitado en Enable Banking.";
+    case "ASPSP_ACCOUNT_NOT_ACCESSIBLE":
+      return "El banco no permite acceder a la cuenta.";
     case "WRONG_REQUEST_PARAMETERS":
       return "Enable Banking no aceptó los parámetros de la solicitud.";
     case "WRONG_AUTHORIZATION_CODE":

@@ -167,6 +167,11 @@ export type BankingDataSource = {
   getProviderApplication(): Promise<ProviderApplication>;
   listAvailableInstitutions(): Promise<InstitutionAvailability[]>;
   listBankConnections(userId: string): Promise<BankConnectionSummary[]>;
+  listBankConnectionHealth(
+    userId: string
+  ): Promise<
+    import("./privateView/bankConnectionHealth").BankConnectionHealthRow[]
+  >;
   getBankAccountReview(
     userId: string,
     bankConnectionId: string

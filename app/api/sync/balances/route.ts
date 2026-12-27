@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { isEmailAllowed } from "@/lib/auth/allowlist";
+import { getEnableBankingErrorMetadata } from "@/lib/enableBanking/client/providerErrors";
 import { syncStaleEnableBankingBalances } from "@/lib/db/enableBankingBalances";
 import { listUserEnableBankingConnections } from "@/lib/db/enableBankingConnections";
 import { withConnectionSyncLeases } from "@/lib/db/enableBankingSync/connectionLease";
@@ -56,7 +57,6 @@ export async function POST(request: NextRequest) {
     const result = leaseResult.value;
 
     console.info("Balance sync completed", {
-      user_id_suffix: user.id.slice(-8),
       connection_count: linkedConnections.length,
       force,
       synced: result.synced,
@@ -97,7 +97,8 @@ export async function POST(request: NextRequest) {
     );
   } catch (error) {
     console.error("Balance sync failed", {
-      message: error instanceof Error ? error.message : "Unknown error."
+      operation: "balances",
+      ...getEnableBankingErrorMetadata(error)
     });
 
     return NextResponse.json({ error: "balance-sync-failed" }, { status: 500 });

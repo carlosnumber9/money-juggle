@@ -23,6 +23,7 @@ export async function getConnectionForBalanceSync({
       provider_session_id,
       consent_expires_at,
       provider_rate_limited_until,
+      institutions ( name ),
       accounts (
         id,
         provider_account_id,
@@ -48,6 +49,10 @@ export async function getConnectionForBalanceSync({
 
   return {
     id: data.id,
+    institution_name: (Array.isArray(data.institutions)
+      ? data.institutions[0]
+      : data.institutions
+    )?.name,
     user_id: data.user_id,
     status: data.status,
     provider_session_id: data.provider_session_id,

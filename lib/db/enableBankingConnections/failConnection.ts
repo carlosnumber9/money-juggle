@@ -2,7 +2,6 @@ import "server-only";
 
 import { createSupabaseServiceRoleClient } from "@/lib/supabase/serviceRole";
 
-import { getSuffix } from "../shared/getSuffix";
 import { getRecord } from "./records";
 import { insertConsentEvent } from "./consentEvents";
 
@@ -22,14 +21,6 @@ export async function failEnableBankingConnection({
   providerState?: string | null;
 }) {
   const supabase = createSupabaseServiceRoleClient();
-
-  console.info("Marking Enable Banking connection as failed", {
-    bank_connection_id_suffix: getSuffix(bankConnectionId),
-    user_id_suffix: getSuffix(userId),
-    provider_status: providerStatus,
-    phase: metadata.phase ?? null,
-    reason: metadata.reason ?? null
-  });
 
   const { data: connection, error: lookupError } = await supabase
     .from("bank_connections")

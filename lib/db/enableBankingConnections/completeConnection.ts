@@ -7,8 +7,7 @@ import type {
 import { syncEnableBankingConnectionBalances } from "@/lib/db/enableBankingBalances";
 import { createSupabaseServiceRoleClient } from "@/lib/supabase/serviceRole";
 
-import { getErrorMessage } from "../shared/getErrorMessage";
-import { getSuffix } from "../shared/getSuffix";
+import { getEnableBankingErrorMetadata } from "@/lib/enableBanking/client/providerErrors";
 import { persistSessionAccounts } from "./persistSessionAccounts";
 import { getRecord } from "./records";
 import { insertConsentEvent } from "./consentEvents";
@@ -188,9 +187,9 @@ async function syncInitialBalances(
     await syncEnableBankingConnectionBalances(input);
   } catch (error) {
     console.error("Initial Enable Banking balance sync failed", {
-      bank_connection_id_suffix: getSuffix(input.bankConnectionId),
-      user_id_suffix: getSuffix(input.userId),
-      message: getErrorMessage(error)
+      phase: "initial-balance-sync",
+      operation: "balances",
+      ...getEnableBankingErrorMetadata(error)
     });
   }
 }

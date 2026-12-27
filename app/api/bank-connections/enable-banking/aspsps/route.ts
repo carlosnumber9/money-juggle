@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { bankingDataSource } from "@/lib/data/bankingDataSource";
 import { EnableBankingRequestError } from "@/lib/enableBanking/client";
+import { getEnableBankingErrorMetadata } from "@/lib/enableBanking/client/providerErrors";
 
 export const runtime = "nodejs";
 
@@ -36,6 +37,10 @@ export async function GET() {
       }))
     });
   } catch (error) {
+    console.error("Enable Banking institution catalog failed", {
+      operation: "institution-catalog",
+      ...getEnableBankingErrorMetadata(error)
+    });
     return NextResponse.json(
       {
         ok: false,

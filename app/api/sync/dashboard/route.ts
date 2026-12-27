@@ -3,6 +3,7 @@ import { after, NextResponse } from "next/server";
 
 import type { BankSyncProgress, DashboardProgressEvent } from "@/definitions";
 import { createDashboardProgressStream } from "@/lib/db/enableBankingSync/progressStream";
+import { getEnableBankingErrorMetadata } from "@/lib/enableBanking/client/providerErrors";
 
 import { isEmailAllowed } from "@/lib/auth/allowlist";
 import { syncStaleEnableBankingBalances } from "@/lib/db/enableBankingBalances";
@@ -162,7 +163,6 @@ async function runDashboardSync(
     });
 
     console.info("Dashboard sync completed", {
-      user_id_suffix: userId.slice(-8),
       force,
       balance_succeeded_connection_count: balances.succeededConnectionCount,
       balance_failed_connection_count: balances.failedConnectionCount,
@@ -190,7 +190,8 @@ async function runDashboardSync(
     };
   } catch (error) {
     console.error("Dashboard sync failed", {
-      message: error instanceof Error ? error.message : "Unknown error."
+      operation: "dashboard",
+      ...getEnableBankingErrorMetadata(error)
     });
 
     throw error;

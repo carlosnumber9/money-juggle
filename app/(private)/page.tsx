@@ -17,6 +17,7 @@ import { MonthlyEvolutionPanel } from "@/app/(private)/MonthlyEvolutionPanel";
 import { TransactionsMonthPanel } from "./TransactionsMonthPanel";
 import { HomeTabs } from "./HomeTabs";
 import { SettingsPanel } from "./SettingsPanel/SettingsPanel";
+import { BankConnectionHealthCard } from "./SettingsPanel/BankConnectionHealthCard";
 import { InvestmentsPanel } from "./InvestmentsPanel";
 import type { PrivateHomePageProps } from "@/definitions";
 import { getPrivateHomeView } from "@/lib/views/privateHomeView";
@@ -111,10 +112,13 @@ async function PreparedHome({
           </>
         )}
         {view.tab === "settings" && (
-          <SettingsPanel
-            view={view.settings}
-            labelSettings={view.labelSettings}
-          />
+          <>
+            <BankConnectionHealthCard view={view.bankConnectionHealth} />
+            <SettingsPanel
+              view={view.settings}
+              labelSettings={view.labelSettings}
+            />
+          </>
         )}
         {view.tab === "transactions" && (
           <TransactionsMonthPanel initialData={view.monthlyTransactions} />

@@ -1,11 +1,18 @@
+import { ReconnectionNotEligibleError } from "@/lib/db/enableBankingConnections/reconnection";
+import { getEnableBankingErrorStatus } from "@/lib/enableBanking/client/providerErrors";
 import {
   EnableBankingRequestError,
-  getEnableBankingErrorMetadata,
-  getEnableBankingErrorStatus
-} from "@/lib/enableBanking/client";
+  EnableBankingTransportError
+} from "@/lib/enableBanking/client/requestError";
 
 export function getPublicErrorStatus(error: unknown): string {
-  if (error instanceof EnableBankingRequestError) {
+  if (error instanceof ReconnectionNotEligibleError) {
+    return "reconnection-unavailable";
+  }
+  if (
+    error instanceof EnableBankingRequestError ||
+    error instanceof EnableBankingTransportError
+  ) {
     return getEnableBankingErrorStatus(error);
   }
 
@@ -14,16 +21,4 @@ export function getPublicErrorStatus(error: unknown): string {
   }
 
   return "connection-start-error";
-}
-
-export function getPublicErrorMetadata(error: unknown) {
-  if (error instanceof EnableBankingRequestError) {
-    return getEnableBankingErrorMetadata(error);
-  }
-
-  if (error instanceof Error) {
-    return { message: error.message };
-  }
-
-  return {};
 }

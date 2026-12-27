@@ -1,4 +1,5 @@
 export * from "./privateView/bankCard";
+export * from "./privateView/bankConnectionHealth";
 export * from "./privateView/home";
 export * from "./privateView/layout";
 export * from "./privateView/monthlyCashflow";

@@ -42,6 +42,7 @@ const input = {
   },
   reconnectConnection: {
     id: "connection",
+    institution_id: "institution",
     status: "expired",
     provider_state: "old-state",
     provider_metadata: { account_identifications: { account: ["stable-hash"] } }
@@ -67,6 +68,7 @@ describe("renewed authorization start", () => {
     mocks.from.mockReturnValue(query);
     await createLinkingEnableBankingConnection(input);
     expect(query.insert).not.toHaveBeenCalled();
+    expect(mocks.institution).not.toHaveBeenCalled();
     expect(query.update).toHaveBeenCalledWith(
       expect.objectContaining({
         provider_state: "new-state",
@@ -78,6 +80,7 @@ describe("renewed authorization start", () => {
       })
     );
     expect(query.eq).toHaveBeenCalledWith("user_id", "owner");
+    expect(query.eq).toHaveBeenCalledWith("institution_id", "institution");
     expect(query.eq).toHaveBeenCalledWith("provider_state", "old-state");
     expect(query.or).toHaveBeenCalledWith(
       expect.stringContaining("sync_lease_until")

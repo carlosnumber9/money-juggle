@@ -18,6 +18,7 @@ export type CreateLinkingConnectionInput = {
   authorization: EnableBankingStartAuthorizationResponse;
   reconnectConnection?: {
     id: string;
+    institution_id: string;
     status: string;
     provider_state: string | null;
     provider_metadata: unknown;

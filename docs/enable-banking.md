@@ -476,6 +476,14 @@ starting authorization, then reuses the connection with a fresh callback state
 and start timestamp. The original connection creation date and consent events
 remain intact.
 
+Settings shows connection status and the latest stored balance and movement
+sync outcomes independently. An active connection can be reauthorized when
+either resource reports an inaccessible or missing account
+(`ASPSP_ACCOUNT_NOT_ACCESSIBLE` or `ACCOUNT_DOES_NOT_EXIST`). Those codes do not
+mark the consent expired. The server independently checks the latest evidence
+before accepting the request. After a successful authorization, sync runs from
+before the new session do not determine its health.
+
 Callbacks match returned accounts using the primary provider identification hash, the
 server-generated IBAN fingerprint, or unchanged provider account IDs. They
 validate the complete matching plan before writing accounts. Ambiguous or
@@ -564,9 +572,12 @@ a fully successful empty response still advances freshness.
 
 Provider error codes take precedence over HTTP status. `EXPIRED_SESSION`,
 `CLOSED_SESSION`, and `REVOKED_SESSION` require bank reauthorization; they are
-not signing-key failures. Account fetch logs include only the sanitized message,
-HTTP status, and provider code, never raw provider error payloads. A generic
-401 or 403 does not establish that the signing key is incorrect.
+not signing-key failures. Banking failure logs distinguish the operation or
+phase and a bounded failure category. They include the HTTP status and
+recognized provider code when available, never raw provider messages, response
+payloads, or session credentials. Unrecognized errors still produce a
+classified log entry. A generic 401 or 403 does not establish that the signing
+key is incorrect.
 
 Sync errors should be recorded in `sync_runs`.
 

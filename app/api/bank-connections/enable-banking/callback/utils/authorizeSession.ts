@@ -41,9 +41,16 @@ async function completeAuthorizedSession({
       const status = "no-accounts-added";
       const metadata = {
         account_count: 0,
-        session_id: session.session_id
+        authorization_failure: "permission"
       };
 
+      console.warn(
+        "Enable Banking callback authorization returned no accounts",
+        {
+          phase,
+          outcome: status
+        }
+      );
       await failEnableBankingConnection({
         userId: connection.user_id,
         bankConnectionId: connection.id,
@@ -77,22 +84,34 @@ async function completeAuthorizedSession({
 
     return { ok: true } as const;
   } catch (error) {
+    const status = getPublicErrorStatus(error);
+    const details = getPublicErrorMetadata(error);
+    const metadata = {
+      phase,
+      ...details,
+      authorization_failure:
+        "failure_kind" in details ? details.failure_kind : "unknown"
+    };
+    console.error("Enable Banking callback processing failed", {
+      outcome: status,
+      ...metadata
+    });
     await failEnableBankingConnection({
       userId: connection.user_id,
       bankConnectionId: connection.id,
       providerState: connection.provider_state,
-      providerStatus: getPublicErrorStatus(error),
+      providerStatus: status,
       message:
         phase === "session-authorization"
           ? "Enable Banking session authorization failed."
           : "Enable Banking session was authorized but connection completion failed.",
-      metadata: { phase, ...getPublicErrorMetadata(error) }
+      metadata
     });
 
     return {
       ok: false,
-      status: getPublicErrorStatus(error),
-      metadata: getPublicErrorMetadata(error)
+      status,
+      metadata
     } as const;
   }
 }

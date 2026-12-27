@@ -104,8 +104,8 @@ async function releaseConnectionSyncLease({
 
   if (error) {
     console.error("Could not release connection sync lease", {
-      bank_connection_id: lease.bankConnectionId,
-      message: error.message
+      phase: "lease-release",
+      failure_kind: "unknown"
     });
   }
 }

@@ -4,7 +4,6 @@ import type { StoredBankConnection } from "@/definitions";
 import { ENABLE_BANKING_PROVIDER } from "@/definitions";
 import { createSupabaseServiceRoleClient } from "@/lib/supabase/serviceRole";
 
-import { getSuffix } from "../shared/getSuffix";
 import {
   getProviderMetadata,
   insertCreationEvents,
@@ -23,7 +22,9 @@ export async function createLinkingEnableBankingConnection(
     input.requestedAccess.valid_until;
 
   await ensureProfile({ userId: input.userId, email: input.email });
-  const institutionId = await upsertInstitution(input.aspsp);
+  const institutionId =
+    input.reconnectConnection?.institution_id ??
+    (await upsertInstitution(input.aspsp));
   const values = {
     user_id: input.userId,
     institution_id: institutionId,
@@ -37,6 +38,7 @@ export async function createLinkingEnableBankingConnection(
     provider_metadata: {
       ...getRecord(input.reconnectConnection?.provider_metadata),
       ...getProviderMetadata(input),
+      authorization_failure: null,
       pending_reconnection: null,
       linking_started_at: new Date().toISOString()
     }
@@ -48,6 +50,7 @@ export async function createLinkingEnableBankingConnection(
       .update(values)
       .eq("id", input.reconnectConnection.id)
       .eq("user_id", input.userId)
+      .eq("institution_id", institutionId)
       .eq("provider", ENABLE_BANKING_PROVIDER)
       .eq("status", input.reconnectConnection.status)
       .or(
@@ -68,11 +71,9 @@ export async function createLinkingEnableBankingConnection(
   }
 
   await insertCreationEvents(input, connection.id);
-  console.info("Enable Banking bank connection inserted", {
-    bank_connection_id_suffix: getSuffix(connection.id),
-    user_id_suffix: getSuffix(connection.user_id),
-    institution_id_suffix: getSuffix(connection.institution_id),
-    status: connection.status
+  console.info("Enable Banking authorization started", {
+    operation: input.reconnectConnection ? "reconnect" : "link",
+    outcome: "linking"
   });
 
   return connection;

@@ -7,7 +7,7 @@ import type {
   ConnectionSyncIssue
 } from "@/definitions";
 
-import { getErrorMessage } from "../shared/getErrorMessage";
+import { getEnableBankingErrorMetadata } from "@/lib/enableBanking/client/providerErrors";
 import { BALANCE_AUTO_REFRESH_MS } from "./constants";
 import { shouldRefreshConnection } from "./refreshCheck";
 import { syncEnableBankingConnectionBalances } from "./syncConnectionBalances";
@@ -145,8 +145,8 @@ export async function syncStaleEnableBankingBalances({
         rateLimitedConnectionCount += 1;
       }
       console.error("Enable Banking balance sync failed", {
-        bankConnectionId,
-        message: getErrorMessage(error)
+        operation: "balances",
+        ...getEnableBankingErrorMetadata(error)
       });
     }
   }

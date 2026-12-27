@@ -5,6 +5,7 @@ export type StoredAccountForBalanceSync = {
 };
 
 export type StoredConnectionForBalanceSync = {
+  institution_name?: string;
   id: string;
   user_id: string;
   status: string;

@@ -1,7 +1,6 @@
 import "server-only";
 import { applyCategoryRulesAfterSync } from "@/lib/db/categoryRules/apply";
 
-import { getErrorMessage } from "../shared/getErrorMessage";
 import { persistTransactionRows } from "./persistTransactionRows";
 import { finishSyncRun } from "./syncRuns";
 import { updateConnectionSyncTimestamp } from "./updateSyncTimestamp";
@@ -35,7 +34,7 @@ export async function persistRowsAndFinishRun(
       syncRunId: input.syncRunId,
       status: "failed",
       errorCode: "transaction-upsert-failed",
-      errorMessage: getErrorMessage(error),
+      errorMessage: "Transaction persistence failed.",
       accountCount: input.connection.accounts.length,
       dateFrom: input.dateFrom,
       dateTo: input.dateTo,

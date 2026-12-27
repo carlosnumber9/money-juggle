@@ -8,7 +8,7 @@ import type {
   EnableBankingPsuHeaders,
   ProgressStatus
 } from "@/definitions";
-import { getErrorMessage } from "../shared/getErrorMessage";
+import { getEnableBankingErrorMetadata } from "@/lib/enableBanking/client/providerErrors";
 import { getActiveRateLimitCooldown } from "../enableBankingSync/rateLimitCooldown";
 import {
   shouldRefreshConnectionTransactions,
@@ -171,9 +171,9 @@ export async function syncEnableBankingTransactions({
         retryAt: null
       });
       console.error("Enable Banking transaction sync failed", {
-        bank_connection_id: connection.id,
+        operation: "transactions",
         mode,
-        message: getErrorMessage(error)
+        ...getEnableBankingErrorMetadata(error)
       });
     }
   }

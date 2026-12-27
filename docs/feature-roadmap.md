@@ -1352,6 +1352,8 @@ Implemented result:
   bank feedback.
 - Reconnection reuses the connection and historical accounts, validates strong
   identifiers, and offers a 15-minute owner review for ambiguous account matches.
+- Settings lists bank connection health and offers reconnection when the latest
+  sync shows an inaccessible account, without treating that error as expired consent.
 - iOS callbacks end on a public status-only result page; provider state and stored
   ownership allow completion without relying on browser auth cookies.
 - Real-bank and browser behavior still require explicit operational verification;

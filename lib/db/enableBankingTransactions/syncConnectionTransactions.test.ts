@@ -155,7 +155,8 @@ describe("syncConnectionTransactions", () => {
           transaction_amount: { amount: "-10.00", currency: "EUR" }
         }
       ],
-      paginationTruncated: true
+      paginationTruncated: true,
+      paginationTruncationReason: "repeated-continuation-key"
     });
 
     const result = await syncConnectionTransactions({
@@ -209,8 +210,8 @@ describe("syncConnectionTransactions", () => {
         warnings: [
           expect.objectContaining({
             account_id: "account-id",
-            message:
-              "Enable Banking returned a repeated transaction continuation key.",
+            pagination_reason: "repeated-continuation-key",
+            failure_kind: "unknown",
             rate_limited: false
           })
         ]
@@ -218,7 +219,11 @@ describe("syncConnectionTransactions", () => {
     );
     expect(warning).toHaveBeenCalledWith(
       "Enable Banking transaction pagination truncated",
-      expect.objectContaining({ account_id: "account-id" })
+      expect.objectContaining({
+        operation: "transactions",
+        pagination_reason: "repeated-continuation-key",
+        failure_kind: "unknown"
+      })
     );
   });
 });

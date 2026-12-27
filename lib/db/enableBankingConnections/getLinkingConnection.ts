@@ -4,18 +4,12 @@ import type { StoredBankConnection } from "@/definitions";
 import { ENABLE_BANKING_PROVIDER } from "@/definitions";
 import { createSupabaseServiceRoleClient } from "@/lib/supabase/serviceRole";
 
-import { getSuffix } from "../shared/getSuffix";
-
 export async function getLinkingConnectionByState({
   state
 }: {
   state: string;
 }): Promise<StoredBankConnection | null> {
   const supabase = createSupabaseServiceRoleClient();
-
-  console.info("Loading Enable Banking linking connection by state", {
-    state_suffix: getSuffix(state)
-  });
 
   const { data, error } = await supabase
     .from("bank_connections")
@@ -30,11 +24,8 @@ export async function getLinkingConnectionByState({
   }
 
   console.info("Enable Banking linking connection lookup completed", {
-    state_suffix: getSuffix(state),
-    found: Boolean(data),
-    bank_connection_id_suffix: getSuffix(data?.id),
-    user_id_suffix: getSuffix(data?.user_id),
-    status: data?.status ?? null
+    phase: "callback-state",
+    found: Boolean(data)
   });
 
   return data;

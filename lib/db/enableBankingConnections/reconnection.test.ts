@@ -55,7 +55,8 @@ describe("reconnection authorization", () => {
     ).rejects.toThrow("cannot be reauthorized");
   });
   it("does not replace a linked session with valid consent", async () => {
-    mocks.from.mockReturnValue(
+    mocks.from.mockReturnValue(createSupabaseQueryMock(null));
+    mocks.from.mockReturnValueOnce(
       createSupabaseQueryMock({
         ...stored,
         status: "linked",
@@ -65,6 +66,59 @@ describe("reconnection authorization", () => {
     await expect(getConnectionForReconnection(input)).rejects.toThrow(
       "cannot be reauthorized"
     );
+  });
+  it("allows reconnection in place on persisted account-inaccessible evidence without changing consent status", async () => {
+    const linked = {
+      ...stored,
+      status: "linked",
+      consent_expires_at: "2026-12-01T00:00:00Z"
+    };
+    const balances = createSupabaseQueryMock({
+      status: "failed",
+      started_at: "2026-10-04T15:00:00Z",
+      metadata: {
+        failures: [
+          { provider_error: "ASPSP_ACCOUNT_NOT_ACCESSIBLE", http_status: 400 }
+        ]
+      }
+    });
+    const movements = createSupabaseQueryMock(null);
+    mocks.from
+      .mockReturnValueOnce(createSupabaseQueryMock(linked))
+      .mockReturnValueOnce(balances)
+      .mockReturnValueOnce(movements);
+    await expect(getConnectionForReconnection(input)).resolves.toEqual(linked);
+    expect(balances.eq).toHaveBeenCalledWith("user_id", "owner");
+    expect(balances.eq).toHaveBeenCalledWith(
+      "bank_connection_id",
+      "connection"
+    );
+    expect(balances.in).toHaveBeenCalledWith("metadata->>kind", ["balances"]);
+    expect(movements.in).toHaveBeenCalledWith("metadata->>kind", [
+      "transactions",
+      "transaction_backfill"
+    ]);
+  });
+  it("does not let a previous authorization's evidence enable reconnect for a newer session", async () => {
+    const authorizedAt = "2026-10-04T15:30:00.000Z";
+    const balances = createSupabaseQueryMock(null);
+    const movements = createSupabaseQueryMock(null);
+    mocks.from
+      .mockReturnValueOnce(
+        createSupabaseQueryMock({
+          ...stored,
+          status: "linked",
+          consent_expires_at: "2026-12-01T00:00:00Z",
+          provider_metadata: { session_authorized_at: authorizedAt }
+        })
+      )
+      .mockReturnValueOnce(balances)
+      .mockReturnValueOnce(movements);
+    await expect(getConnectionForReconnection(input)).rejects.toThrow(
+      "cannot be reauthorized"
+    );
+    expect(balances.gte).toHaveBeenCalledWith("started_at", authorizedAt);
+    expect(movements.gte).toHaveBeenCalledWith("started_at", authorizedAt);
   });
   it("uses the latest authorization clock when retrying an old connection", async () => {
     mocks.from.mockReturnValue(

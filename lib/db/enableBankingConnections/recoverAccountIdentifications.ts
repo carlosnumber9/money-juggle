@@ -1,10 +1,7 @@
 import "server-only";
 
-import {
-  getEnableBankingSession,
-  EnableBankingRequestError
-} from "@/lib/enableBanking/client";
-import { getSuffix } from "../shared/getSuffix";
+import { getEnableBankingSession } from "@/lib/enableBanking/client";
+import { getEnableBankingErrorMetadata } from "@/lib/enableBanking/client/providerErrors";
 
 export async function recoverAccountIdentifications(input: {
   sessionId?: string | null;
@@ -47,15 +44,8 @@ export async function recoverAccountIdentifications(input: {
     console.warn(
       "Enable Banking historical account identity recovery unavailable",
       {
-        session_id_suffix: getSuffix(input.sessionId),
         phase: "historical-identity-recovery",
-        reason: "session-unavailable",
-        http_status:
-          error instanceof EnableBankingRequestError ? error.status : undefined,
-        provider_error:
-          error instanceof EnableBankingRequestError
-            ? error.providerError?.error
-            : undefined
+        ...getEnableBankingErrorMetadata(error)
       }
     );
     return input.identities;

@@ -62,7 +62,7 @@ describe("authorizeAndCompleteSession", () => {
     ).resolves.toMatchObject({
       ok: false,
       status: "no-accounts-added",
-      metadata: { account_count: 0, session_id: "session-1" }
+      metadata: { account_count: 0, authorization_failure: "permission" }
     });
 
     expect(mocks.failConnection).toHaveBeenCalledWith({
@@ -72,7 +72,7 @@ describe("authorizeAndCompleteSession", () => {
       providerStatus: "no-accounts-added",
       message:
         "Enable Banking authorized the session without returning any accounts.",
-      metadata: { account_count: 0, session_id: "session-1" }
+      metadata: { account_count: 0, authorization_failure: "permission" }
     });
     expect(mocks.getPsuHeaders).not.toHaveBeenCalled();
     expect(mocks.completeConnection).not.toHaveBeenCalled();
@@ -113,7 +113,11 @@ describe("authorizeAndCompleteSession", () => {
         providerStatus: "account-match-required",
         message:
           "Enable Banking session was authorized but connection completion failed.",
-        metadata: { phase: "account-matching", reason: "missing-identity" }
+        metadata: {
+          phase: "account-matching",
+          reason: "missing-identity",
+          authorization_failure: "unknown"
+        }
       })
     );
   });

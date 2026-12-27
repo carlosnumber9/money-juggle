@@ -3,6 +3,7 @@ import "server-only";
 import type { EnableBankingPsuHeaders, RequestHeaders } from "@/definitions";
 import { ENABLE_BANKING_PROVIDER } from "@/definitions";
 import { getEnableBankingAspsps } from "@/lib/enableBanking/client";
+import { getEnableBankingErrorMetadata } from "@/lib/enableBanking/client/providerErrors";
 import { getInteractivePsuHeaders } from "@/lib/enableBanking/client/psuHeaders";
 import { createSupabaseServiceRoleClient } from "@/lib/supabase/serviceRole";
 
@@ -104,8 +105,8 @@ async function resolveRequirements(
       );
     } catch (error) {
       console.error("Could not resolve ASPSP PSU header requirements", {
-        country,
-        message: error instanceof Error ? error.message : "Unknown error."
+        phase: "psu-headers",
+        ...getEnableBankingErrorMetadata(error)
       });
     }
   }

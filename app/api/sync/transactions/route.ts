@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { isEmailAllowed } from "@/lib/auth/allowlist";
+import { getEnableBankingErrorMetadata } from "@/lib/enableBanking/client/providerErrors";
 import {
   listConnectionsForTransactionSync,
   syncEnableBankingTransactions
@@ -55,7 +56,6 @@ export async function POST(request: NextRequest) {
     const result = leaseResult.value;
 
     console.info("Transaction sync completed", {
-      user_id_suffix: user.id.slice(-8),
       date_from: range.from,
       date_to: range.to,
       mode: "incremental",
@@ -88,7 +88,8 @@ export async function POST(request: NextRequest) {
     );
   } catch (error) {
     console.error("Transaction sync failed", {
-      message: error instanceof Error ? error.message : "Unknown error."
+      operation: "transactions",
+      ...getEnableBankingErrorMetadata(error)
     });
 
     return NextResponse.json(

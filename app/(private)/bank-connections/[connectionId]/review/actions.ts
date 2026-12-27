@@ -7,6 +7,7 @@ import { isEmailAllowed } from "@/lib/auth/allowlist";
 import { getCurrentSupabaseUser } from "@/lib/supabase/currentUser";
 import { confirmBankAccountReview } from "@/lib/db/enableBankingConnections/accountReview";
 import { BankAccountMatchError } from "@/lib/db/enableBankingConnections/accountMatching";
+import { getEnableBankingErrorMetadata } from "@/lib/enableBanking/client/providerErrors";
 
 export async function confirmAccountReview(formData: FormData) {
   const user = await getCurrentSupabaseUser();
@@ -41,10 +42,9 @@ export async function confirmAccountReview(formData: FormData) {
   } catch (error) {
     console.warn("Bank account review completion failed", {
       phase: "account-review",
-      reason:
-        error instanceof BankAccountMatchError
-          ? error.reason
-          : "review-unavailable"
+      ...(error instanceof BankAccountMatchError
+        ? { reason: error.reason }
+        : getEnableBankingErrorMetadata(error))
     });
     redirect(`${path}?status=failed`);
   }

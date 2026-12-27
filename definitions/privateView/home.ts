@@ -4,6 +4,7 @@ import type {
   TransactionLabelSummary
 } from "../dataSource";
 import type { BankInstitutionCard } from "./bankCard";
+import type { BankConnectionHealthView } from "./bankConnectionHealth";
 import type { MonthlyCashflowSummary } from "./monthlyCashflow";
 import type {
   AnnualLabelExpensesSummary,
@@ -56,6 +57,7 @@ export type PrivateHomeView =
       tab: "settings";
       settings: import("../categoryRules").CategoryRuleSettings;
       labelSettings: TransactionLabelSettingsView;
+      bankConnectionHealth: BankConnectionHealthView;
     })
   | { kind: "unauthenticated" }
   | { kind: "forbidden" }

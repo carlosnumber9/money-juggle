@@ -7,7 +7,6 @@ export function getAccountFailure(
 ) {
   return getAccountSyncFailure({
     accountId: account.id,
-    providerAccountId: account.provider_account_id,
     error
   });
 }

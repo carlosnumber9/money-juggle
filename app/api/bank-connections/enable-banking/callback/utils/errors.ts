@@ -1,14 +1,20 @@
 import {
   EnableBankingRequestError,
+  EnableBankingTransportError
+} from "@/lib/enableBanking/client/requestError";
+import {
   getEnableBankingErrorMetadata,
   getEnableBankingErrorStatus
-} from "@/lib/enableBanking/client";
+} from "@/lib/enableBanking/client/providerErrors";
 
 import { BankAccountMatchError } from "@/lib/db/enableBankingConnections/accountMatching";
 
 export function getPublicErrorStatus(error: unknown): string {
   if (error instanceof BankAccountMatchError) return "account-match-required";
-  if (error instanceof EnableBankingRequestError) {
+  if (
+    error instanceof EnableBankingRequestError ||
+    error instanceof EnableBankingTransportError
+  ) {
     return getEnableBankingErrorStatus(error);
   }
 
@@ -23,13 +29,5 @@ export function getPublicErrorMetadata(error: unknown) {
   if (error instanceof BankAccountMatchError) {
     return { phase: "account-matching", reason: error.reason };
   }
-  if (error instanceof EnableBankingRequestError) {
-    return getEnableBankingErrorMetadata(error);
-  }
-
-  if (error instanceof Error) {
-    return { message: error.message };
-  }
-
-  return {};
+  return getEnableBankingErrorMetadata(error);
 }

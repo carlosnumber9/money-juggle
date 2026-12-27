@@ -3,6 +3,10 @@ export const BANK_CONNECTION_STATUS_MESSAGES: Record<string, string> = {
     "El acceso al banco ya no es válido. Vuelve a autorizar la conexión.",
   "account-match-required":
     "El banco ha autorizado el acceso. Revisa la correspondencia de las cuentas para completar la reconexión y conservar el histórico.",
+  "account-not-accessible":
+    "El banco no permite acceder a la cuenta. Revisa los permisos de la conexión.",
+  "reconnection-unavailable":
+    "Esta conexión ya no se puede reconectar. Vuelve a Ajustes para comprobar su estado.",
   "connection-busy":
     "La conexión se está procesando. Espera unos instantes y vuelve al panel.",
   linked: "Banco conectado. Ya puedo ver las cuentas autorizadas.",
@@ -28,6 +32,8 @@ export const BANK_CONNECTION_STATUS_MESSAGES: Record<string, string> = {
     "Enable Banking rechazó la autenticación de la aplicación.",
   "server-config-error": "Falta configuración privada en el servidor.",
   "connection-start-error": "No se pudo iniciar la conexión bancaria.",
+  "login-required": "Inicia sesión para gestionar la conexión bancaria.",
+  "not-allowed": "No tienes permiso para gestionar la conexión bancaria.",
   "callback-error": "No se pudo completar la conexión bancaria.",
   "invalid-state":
     "La respuesta del banco no coincide con una conexión iniciada.",

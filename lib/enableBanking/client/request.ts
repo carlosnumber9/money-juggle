@@ -6,7 +6,10 @@ import { createEnableBankingJwt } from "@/lib/enableBanking/jwt";
 
 import { getSafeErrorMessage } from "./errorMessage";
 import { readEnableBankingError } from "./errorResponse";
-import { EnableBankingRequestError } from "./requestError";
+import {
+  EnableBankingRequestError,
+  EnableBankingTransportError
+} from "./requestError";
 
 export async function requestEnableBanking<T>(
   path: string,
@@ -21,7 +24,8 @@ export async function requestEnableBanking<T>(
     applicationId: config.applicationId,
     privateKey: config.privateKey
   });
-  const response = await fetch(`${config.apiBaseUrl}${path}`, {
+  const url = new URL(`${config.apiBaseUrl}${path}`);
+  const response = await fetch(url.toString(), {
     method: options.method ?? "GET",
     headers: {
       ...options.psuHeaders,
@@ -31,6 +35,11 @@ export async function requestEnableBanking<T>(
     },
     body: options.body ? JSON.stringify(options.body) : undefined,
     cache: "no-store"
+  }).catch((error: unknown) => {
+    const timedOut =
+      error instanceof Error &&
+      (error.name === "TimeoutError" || error.name === "AbortError");
+    throw new EnableBankingTransportError(timedOut ? "timeout" : "network");
   });
 
   if (!response.ok) {
@@ -43,5 +52,7 @@ export async function requestEnableBanking<T>(
     );
   }
 
-  return (await response.json()) as T;
+  return (await response.json().catch(() => {
+    throw new EnableBankingTransportError("invalid-response", response.status);
+  })) as T;
 }

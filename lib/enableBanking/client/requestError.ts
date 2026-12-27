@@ -10,3 +10,13 @@ export class EnableBankingRequestError extends Error {
     this.name = "EnableBankingRequestError";
   }
 }
+
+export class EnableBankingTransportError extends Error {
+  constructor(
+    readonly kind: "network" | "timeout" | "invalid-response",
+    readonly status?: number
+  ) {
+    super("Could not read the Enable Banking response.");
+    this.name = "EnableBankingTransportError";
+  }
+}

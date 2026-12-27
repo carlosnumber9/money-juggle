@@ -17,6 +17,7 @@ export async function handleCallbackRequest(request: NextRequest) {
     return redirectWithStatus(requestUrl, "missing-state");
   }
 
+  let phase = "callback-state";
   try {
     const connection = await getLinkingConnectionByState({
       state: params.state
@@ -26,11 +27,11 @@ export async function handleCallbackRequest(request: NextRequest) {
       return redirectWithStatus(requestUrl, "invalid-state");
     }
 
+    phase = "callback-parameters";
     if (params.providerError) {
       await storeProviderError({
         connection,
-        providerError: params.providerError,
-        providerErrorDescription: params.providerErrorDescription
+        providerError: params.providerError
       });
       return redirectWithStatus(requestUrl, "provider-cancelled");
     }
@@ -40,6 +41,7 @@ export async function handleCallbackRequest(request: NextRequest) {
       return redirectWithStatus(requestUrl, "missing-code");
     }
 
+    phase = "callback-session";
     const result = await authorizeAndCompleteSession({
       connection,
       code: params.code,
@@ -54,10 +56,10 @@ export async function handleCallbackRequest(request: NextRequest) {
         : undefined
     );
   } catch (error) {
-    console.error(
-      "Enable Banking callback failed",
-      getPublicErrorMetadata(error)
-    );
+    console.error("Enable Banking callback failed", {
+      phase,
+      ...getPublicErrorMetadata(error)
+    });
 
     return redirectWithStatus(requestUrl, getPublicErrorStatus(error));
   }

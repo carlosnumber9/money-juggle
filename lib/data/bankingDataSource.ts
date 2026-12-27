@@ -10,6 +10,7 @@ import { type AppUser, type BankingDataSource } from "@/definitions";
 import { isEmailAllowed } from "@/lib/auth/allowlist";
 import { listUserEnableBankingConnections } from "@/lib/db/enableBankingConnections";
 import { loadBankAccountReview } from "@/lib/db/enableBankingConnections/accountReview";
+import { listBankConnectionHealth } from "@/lib/db/enableBankingConnections/listConnectionHealth";
 import {
   listCompletedTransactionBackfillConnectionIds,
   listMonthlyTransactions
@@ -68,6 +69,7 @@ export const bankingDataSource: BankingDataSource = {
   async listBankConnections(userId: string) {
     return listUserEnableBankingConnections(userId);
   },
+  listBankConnectionHealth,
   async getBankAccountReview(userId, bankConnectionId) {
     const review = await loadBankAccountReview(userId, bankConnectionId);
     if (!review) return null;

@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { isEmailAllowed } from "@/lib/auth/allowlist";
+import { getEnableBankingErrorMetadata } from "@/lib/enableBanking/client/providerErrors";
 import {
   listConnectionsForTransactionSync,
   syncEnableBankingTransactions
@@ -54,7 +55,6 @@ export async function POST(request: NextRequest) {
     const skipped = result.attemptedAccountCount === 0;
 
     console.info("Transaction backfill completed", {
-      user_id_suffix: user.id.slice(-8),
       date_from: range.from,
       date_to: range.to,
       mode: "backfill",
@@ -88,7 +88,8 @@ export async function POST(request: NextRequest) {
     );
   } catch (error) {
     console.error("Transaction backfill failed", {
-      message: error instanceof Error ? error.message : "Unknown error."
+      operation: "transaction-backfill",
+      ...getEnableBankingErrorMetadata(error)
     });
 
     return NextResponse.json(

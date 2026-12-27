@@ -2,8 +2,12 @@ import "server-only";
 
 import type { EnableBankingPsuHeaders } from "@/definitions";
 import { getEnableBankingAccountBalances } from "@/lib/enableBanking/client";
+import { getEnableBankingErrorMetadata } from "@/lib/enableBanking/client/providerErrors";
 
-import { getAccountSyncFailure } from "../shared/accountSyncFailure";
+import {
+  getAccountSyncFailure,
+  getSafeSyncBankName
+} from "../shared/accountSyncFailure";
 import {
   expireConnectionConsent,
   invalidateConnectionSession
@@ -32,8 +36,7 @@ export async function syncEnableBankingConnectionBalances(input: {
 
   if (!shouldSyncConnection(connection)) {
     console.info("Balance sync skipped for connection", {
-      reason: getBalanceSyncSkipReason(connection),
-      bank_connection_id: input.bankConnectionId
+      reason: getBalanceSyncSkipReason(connection)
     });
     return { status: "skipped" as const, skipReason: "unavailable" as const };
   }
@@ -55,7 +58,6 @@ export async function syncEnableBankingConnectionBalances(input: {
 
   if (cooldownUntil) {
     console.info("Balance sync skipped during provider rate-limit cooldown", {
-      bank_connection_id: input.bankConnectionId,
       cooldown_until: cooldownUntil
     });
     return {
@@ -93,16 +95,13 @@ export async function syncEnableBankingConnectionBalances(input: {
     } catch (error) {
       const failure = getAccountSyncFailure({
         accountId: account.id,
-        providerAccountId: account.provider_account_id,
         error
       });
       failures.push(failure);
       console.error("Enable Banking balance account fetch failed", {
-        bank_connection_id: input.bankConnectionId,
-        account_id: account.id,
-        message: failure.message,
-        http_status: failure.http_status,
-        provider_error: failure.provider_error
+        operation: "balances",
+        bank: getSafeSyncBankName(connection.institution_name),
+        ...getEnableBankingErrorMetadata(error)
       });
       if (
         await invalidateConnectionSession({

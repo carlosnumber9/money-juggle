@@ -1,20 +1,33 @@
 import type { StoredBankConnection } from "@/definitions";
 import { failEnableBankingConnection } from "@/lib/db/enableBankingConnections";
+import {
+  classifyEnableBankingFailure,
+  getSafeProviderCode
+} from "@/lib/enableBanking/client/providerErrors";
 
 export async function storeProviderError(input: {
   connection: StoredBankConnection;
   providerError: string;
-  providerErrorDescription: string | null;
 }) {
+  const provider_error = getSafeProviderCode(input.providerError) ?? "UNKNOWN";
+  const authorization_failure = classifyEnableBankingFailure(
+    provider_error,
+    undefined
+  );
+  console.warn("Enable Banking callback returned an authorization error", {
+    phase: "callback-parameters",
+    provider_error,
+    failure_kind: authorization_failure
+  });
   await failEnableBankingConnection({
     userId: input.connection.user_id,
     bankConnectionId: input.connection.id,
     providerState: input.connection.provider_state,
-    providerStatus: input.providerError,
+    providerStatus: "provider-cancelled",
     message: "Enable Banking returned an authorization error.",
     metadata: {
-      error: input.providerError,
-      error_description: input.providerErrorDescription
+      provider_error,
+      authorization_failure
     }
   });
 }

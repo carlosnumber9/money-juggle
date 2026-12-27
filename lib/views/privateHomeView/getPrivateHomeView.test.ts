@@ -8,6 +8,7 @@ const source = vi.hoisted(() => ({
   getProviderApplication: vi.fn(),
   listAvailableInstitutions: vi.fn(),
   listBankConnections: vi.fn(),
+  listBankConnectionHealth: vi.fn(),
   listCompletedTransactionBackfillConnectionIds: vi.fn(),
   listMonthlyTransactions: vi.fn(),
   listTransactionCategoryGroups: vi.fn(),
@@ -49,7 +50,25 @@ describe("active home tab", () => {
     expect(source.listTransactionLabels).toHaveBeenCalledWith("owner");
     expect(source.listMonthlyTransactions).not.toHaveBeenCalled();
     expect(source.listBankConnections).not.toHaveBeenCalled();
+    expect(source.listBankConnectionHealth).toHaveBeenCalledWith("owner");
     expect(source.listPortfolioHistory).not.toHaveBeenCalled();
+  });
+  it("reports bank health failures without hiding other Settings sections", async () => {
+    source.listBankConnectionHealth.mockRejectedValue(
+      new Error("private health details")
+    );
+    const report = vi.fn();
+    const view = await getPrivateHomeView(undefined, "settings", report);
+    expect(view).toMatchObject({
+      tab: "settings",
+      settings: { error: null },
+      labelSettings: { error: null },
+      bankConnectionHealth: {
+        rows: [],
+        error: "No se pudo cargar el estado de las conexiones bancarias."
+      }
+    });
+    expect(report).toHaveBeenCalledWith("data", "warning");
   });
   it("keeps rules available when label loading fails", async () => {
     source.listTransactionLabels.mockRejectedValue(

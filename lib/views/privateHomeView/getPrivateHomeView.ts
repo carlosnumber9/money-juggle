@@ -3,6 +3,8 @@ import { getCategoryRuleSettings } from "../categoryRuleSettings";
 
 import type {
   InitialLoadReporter,
+  BankingDataSource,
+  BankConnectionHealthView,
   PrivateHomeView,
   ProviderStatusView
 } from "@/definitions";
@@ -56,18 +58,26 @@ export async function getPrivateHomeView(
     selectedMonth
   };
   if (tab === "settings") {
-    const [settings, labels, providerStatus] = await Promise.all([
-      getCategoryRuleSettings(user.id, dataSource),
-      loadTransactionLabels(dataSource, user.id),
-      providerPromise
-    ]);
-    report?.("data", settings.error || !labels.ok ? "warning" : "completed");
+    const [settings, labels, providerStatus, bankConnectionHealth] =
+      await Promise.all([
+        getCategoryRuleSettings(user.id, dataSource),
+        loadTransactionLabels(dataSource, user.id),
+        providerPromise,
+        loadBankConnectionHealth(dataSource, user.id)
+      ]);
+    report?.(
+      "data",
+      settings.error || !labels.ok || bankConnectionHealth.error
+        ? "warning"
+        : "completed"
+    );
     report?.("prepared", "completed");
     return {
       ...common,
       tab,
       providerStatus,
       settings,
+      bankConnectionHealth,
       labelSettings: {
         labels: labels.ok ? labels.value : [],
         error: labels.ok ? null : labels.reason
@@ -259,6 +269,23 @@ export async function getPrivateHomeView(
   };
   report?.("prepared", "completed");
   return view;
+}
+
+async function loadBankConnectionHealth(
+  dataSource: BankingDataSource,
+  userId: string
+): Promise<BankConnectionHealthView> {
+  try {
+    return {
+      rows: await dataSource.listBankConnectionHealth(userId),
+      error: null
+    };
+  } catch {
+    return {
+      rows: [],
+      error: "No se pudo cargar el estado de las conexiones bancarias."
+    };
+  }
 }
 
 function getProviderStatus(

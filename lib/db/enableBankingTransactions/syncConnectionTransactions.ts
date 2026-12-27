@@ -5,9 +5,10 @@ import type {
   ConnectionSyncIssue
 } from "@/definitions";
 import { getEnableBankingAccountTransactions } from "@/lib/enableBanking/client";
+import { getEnableBankingErrorMetadata } from "@/lib/enableBanking/client/providerErrors";
 
-import { getErrorMessage } from "../shared/getErrorMessage";
 import { getAccountFailure } from "./accountFailure";
+import { getSafeSyncBankName } from "../shared/accountSyncFailure";
 import { invalidateConnectionSession } from "../enableBankingSync/invalidSession";
 import { setConnectionRateLimitCooldown } from "../enableBankingSync/rateLimitCooldown";
 import { persistRowsAndFinishRun } from "./finishConnectionSync";
@@ -21,9 +22,6 @@ import type {
   TransactionSyncMode,
   TransactionSyncResult
 } from "./types";
-
-const REPEATED_CONTINUATION_KEY_MESSAGE =
-  "Enable Banking returned a repeated transaction continuation key.";
 
 export async function syncConnectionTransactions(input: {
   userId: string;
@@ -97,21 +95,17 @@ export async function syncConnectionTransactions(input: {
           retryAt: null
         });
 
-      const error =
-        transactionResult.pageError ??
-        new Error(
-          transactionResult.paginationTruncationReason === "page-limit"
-            ? "Enable Banking transaction pagination reached the request limit."
-            : REPEATED_CONTINUATION_KEY_MESSAGE
-        );
-
-      const warning = getAccountFailure(account, error);
+      const error = transactionResult.pageError;
+      const warning = {
+        ...getAccountFailure(account, error),
+        pagination_reason: transactionResult.paginationTruncationReason
+      };
       console.warn("Enable Banking transaction pagination truncated", {
-        bank_connection_id: input.connection.id,
-        account_id: account.id,
-        message: warning.message,
-        http_status: warning.http_status,
-        provider_error: warning.provider_error
+        operation: "transactions",
+        bank: getSafeSyncBankName(input.connection.institution_name),
+        mode: input.mode,
+        pagination_reason: warning.pagination_reason,
+        ...getEnableBankingErrorMetadata(error)
       });
       warnings.push(warning);
       if (
@@ -134,11 +128,10 @@ export async function syncConnectionTransactions(input: {
     } catch (error) {
       const failure = getAccountFailure(account, error);
       console.error("Enable Banking transaction account fetch failed", {
-        bank_connection_id: input.connection.id,
-        account_id: account.id,
-        message: getErrorMessage(error),
-        http_status: failure.http_status,
-        provider_error: failure.provider_error
+        operation: "transactions",
+        bank: getSafeSyncBankName(input.connection.institution_name),
+        mode: input.mode,
+        ...getEnableBankingErrorMetadata(error)
       });
       failures.push(failure);
       issues.push({

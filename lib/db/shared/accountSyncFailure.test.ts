@@ -11,7 +11,6 @@ describe("account sync failures", () => {
   it("keeps safe structured provider information", () => {
     const failure = getAccountSyncFailure({
       accountId: "account-row",
-      providerAccountId: "provider-account",
       error: new EnableBankingRequestError("Try later", 429, {
         error: "ASPSP_RATE_LIMIT_EXCEEDED",
         message: "Bank detail"
@@ -20,8 +19,7 @@ describe("account sync failures", () => {
 
     expect(failure).toEqual({
       account_id: "account-row",
-      provider_account_id: "provider-account",
-      message: "Try later",
+      failure_kind: "rate-limited",
       http_status: 429,
       provider_error: "ASPSP_RATE_LIMIT_EXCEEDED",
       rate_limited: true
@@ -31,12 +29,10 @@ describe("account sync failures", () => {
   it("requires every failure to be rate limited", () => {
     const rateLimited = getAccountSyncFailure({
       accountId: "one",
-      providerAccountId: "provider-one",
       error: new EnableBankingRequestError("Try later", 429)
     });
     const unexpected = getAccountSyncFailure({
       accountId: "two",
-      providerAccountId: "provider-two",
       error: new Error("Unexpected")
     });
 
