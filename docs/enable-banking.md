@@ -476,8 +476,11 @@ starting authorization, then reuses the connection with a fresh callback state
 and start timestamp. The original connection creation date and consent events
 remain intact.
 
-Settings shows connection status and the latest stored balance and movement
-sync outcomes independently. An active connection can be reauthorized when
+Settings shows one row per bank with the connection status and the latest stored
+balance and movement sync outcomes. It prefers a linked connection, then an
+authorization in progress, and otherwise shows the most recently created
+connection. This only changes what is displayed; earlier connections and their
+data remain stored. An active connection can be reauthorized when
 either resource reports an inaccessible or missing account
 (`ASPSP_ACCOUNT_NOT_ACCESSIBLE` or `ACCOUNT_DOES_NOT_EXIST`). Those codes do not
 mark the consent expired. The server independently checks the latest evidence
